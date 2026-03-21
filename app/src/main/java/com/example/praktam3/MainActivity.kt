@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -27,7 +28,7 @@ class MainActivity : ComponentActivity() {
             Praktam3Theme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = Color(0xFF05508C) // background silver
+                    color = Color(0xFF05508C)
                 ) {
                     GameScreen()
                 }
@@ -40,9 +41,8 @@ class MainActivity : ComponentActivity() {
 fun GameScreen() {
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
 
@@ -53,6 +53,59 @@ fun GameScreen() {
             )
         }
 
+        // ✅ CARD PEMBUNGKUS LAZY ROW (TAMBAHAN)
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                elevation = CardDefaults.cardElevation(6.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFFDADADA)
+                )
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+
+                    Text(
+                        text = "🔥 Game Populer",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(GameSource.dummyGame) { game ->
+                            Card(
+                                modifier = Modifier.width(200.dp),
+                                shape = RoundedCornerShape(12.dp),
+                                elevation = CardDefaults.cardElevation(4.dp)
+                            ) {
+                                Column {
+                                    Image(
+                                        painter = painterResource(id = game.imageRes),
+                                        contentDescription = game.nama,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(120.dp),
+                                        contentScale = ContentScale.Crop
+                                    )
+
+                                    Text(
+                                        text = game.nama,
+                                        modifier = Modifier.padding(8.dp),
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // ✅ KODE ASLI LU
         items(GameSource.dummyGame) { game ->
             GameItem(game)
         }
