@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
             Praktam3Theme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = Color(0xFF05508C)
+                    color = MaterialTheme.colorScheme.background
                 ) {
                     GameScreen()
                 }
@@ -53,7 +53,7 @@ fun GameScreen() {
             )
         }
 
-        // ✅ CARD PEMBUNGKUS LAZY ROW (TAMBAHAN)
+
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -105,7 +105,7 @@ fun GameScreen() {
             }
         }
 
-        // ✅ KODE ASLI LU
+
         items(GameSource.dummyGame) { game ->
             GameItem(game)
         }
