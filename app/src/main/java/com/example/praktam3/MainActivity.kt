@@ -9,16 +9,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
 import com.example.praktam3.model.Game
 import com.example.praktam3.model.GameSource
 import com.example.praktam3.ui.theme.Praktam3Theme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
@@ -52,7 +55,6 @@ fun GameScreen() {
                 style = MaterialTheme.typography.titleLarge
             )
         }
-
 
         item {
             Card(
@@ -105,68 +107,98 @@ fun GameScreen() {
             }
         }
 
-
         items(GameSource.dummyGame) { game ->
             GameItem(game)
         }
-
     }
 }
 
 @Composable
 fun GameItem(game: Game) {
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFA9A7A7)
-        )
-    ) {
+    var isLoading by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
 
-        Column(modifier = Modifier.padding(12.dp)) {
+    Box {
 
-            Image(
-                painter = painterResource(id = game.imageRes),
-                contentDescription = game.nama,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp),
-                contentScale = ContentScale.Crop
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color(0xFFA9A7A7)
             )
+        ) {
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Column(modifier = Modifier.padding(12.dp)) {
 
-            Text(
-                text = game.nama,
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(text = game.deskripsi)
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = "Tahun: ${game.tahun}",
-                style = MaterialTheme.typography.labelMedium
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Button(
-                onClick = { },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF4CAF50),
-                    contentColor = Color.White
+                Image(
+                    painter = painterResource(id = game.imageRes),
+                    contentDescription = game.nama,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp),
+                    contentScale = ContentScale.Crop
                 )
-            ) {
-                Text("Join")
-            }
 
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = game.nama,
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(text = game.deskripsi)
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = "Tahun: ${game.tahun}",
+                    style = MaterialTheme.typography.labelMedium
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Button(
+                    onClick = {
+                        coroutineScope.launch {
+                            isLoading = true
+                            delay(2000)
+
+                            snackbarHostState.showSnackbar(
+                                "Berhasil join ${game.nama}!"
+                            )
+
+                            isLoading = false
+                        }
+                    },
+                    enabled = !isLoading,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF4CAF50),
+                        contentColor = Color.White
+                    )
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Loading...")
+                    } else {
+                        Text("Join")
+                    }
+                }
+            }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
