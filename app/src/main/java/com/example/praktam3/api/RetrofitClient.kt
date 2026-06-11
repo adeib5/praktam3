@@ -6,7 +6,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
-object RetrofitClient {
+object  RetrofitClient {
 
     private const val BASE_URL = "https://raw.githubusercontent.com/adeib5/tamjson/main/"
     private val gson = GsonBuilder()

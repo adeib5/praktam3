@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Tema utama aplikasi -->
+    <style name="Theme.Praktam3" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Menghilangkan warna putih dan animasi sistem di awal -->
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:windowDisablePreview">true</item> <!-- Menghilangkan preview window putih -->
 
-    <style name="Theme.Praktam3" parent="android:Theme.Material.Light.NoActionBar" />
+        <!-- Android 12+ Splash Screen Settings -->
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@android:color/black</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@android:color/transparent</item>
+    </style>
 </resources>
