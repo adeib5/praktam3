@@ -1,4 +1,4 @@
-package com.example.praktam3
+package com.example.praktam3.ui.view
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
@@ -20,9 +20,7 @@ fun AppNavigation() {
         navController = navController,
         startDestination = "splash_screen"
     ) {
-        composable(
-            route = "splash_screen"
-        ) {
+        composable("splash_screen") {
             SplashScreen(onNavigateToLogin = {
                 navController.navigate("login_screen") {
                     popUpTo("splash_screen") { inclusive = true }
@@ -31,35 +29,16 @@ fun AppNavigation() {
         }
         composable(
             route = "login_screen",
-            enterTransition = {
-                slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Up, tween(600))
-            },
-            exitTransition = {
-                slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
-            }
+            enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Up, tween(600)) }
         ) {
-            LoginScreen(onLoginSuccess = {
+            LoginActivity(onLoginSuccess = {
                 navController.navigate("game_screen") {
                     popUpTo("login_screen") { inclusive = true }
                 }
             })
         }
-        composable(
-            route = "game_screen",
-            enterTransition = {
-                slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
-            },
-            exitTransition = {
-                slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
-            },
-            popEnterTransition = {
-                slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(500))
-            },
-            popExitTransition = {
-                slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(500))
-            }
-        ) {
-            GameScreen(
+        composable("game_screen") {
+            DashboardActivity(
                 onNavigateToCommunity = { game ->
                     val encodedImageUrl = URLEncoder.encode(game.imageUrl ?: "", StandardCharsets.UTF_8.toString())
                     val encodedNama = URLEncoder.encode(game.nama ?: "", StandardCharsets.UTF_8.toString())
@@ -79,19 +58,7 @@ fun AppNavigation() {
                 navArgument("genre") { type = NavType.StringType },
                 navArgument("developer") { type = NavType.StringType },
                 navArgument("deskripsi") { type = NavType.StringType }
-            ),
-            enterTransition = {
-                slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
-            },
-            exitTransition = {
-                slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Left, tween(500))
-            },
-            popEnterTransition = {
-                slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(500))
-            },
-            popExitTransition = {
-                slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Right, tween(500))
-            }
+            )
         ) { backStackEntry ->
             val nama = URLDecoder.decode(backStackEntry.arguments?.getString("nama") ?: "", StandardCharsets.UTF_8.toString())
             val imageUrl = URLDecoder.decode(backStackEntry.arguments?.getString("imageUrl") ?: "", StandardCharsets.UTF_8.toString())

@@ -1,4 +1,4 @@
-package com.example.praktam3
+package com.example.praktam3.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -19,39 +19,24 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.example.praktam3.api.RetrofitClient
 import com.example.praktam3.model.Game
 import com.example.praktam3.ui.theme.*
-import kotlinx.coroutines.delay
+import com.example.praktam3.viewmodel.GameViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GameScreen(onNavigateToCommunity: (Game) -> Unit) {
-    var games by remember { mutableStateOf<List<Game>>(emptyList()) }
-    var isLoading by remember { mutableStateOf(true) }
-    var isError by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf("") }
-    var retryTrigger by remember { mutableIntStateOf(0) }
-
-    var searchQuery by remember { mutableStateOf("") }
-    val filteredGames = games.filter { 
-        it.nama?.contains(searchQuery, ignoreCase = true) == true 
-    }
-
-    LaunchedEffect(retryTrigger) {
-        try {
-            isLoading = true
-            isError = false
-            delay(1000)
-            games = RetrofitClient.instance.getGames()
-            isLoading = false
-        } catch (e: Exception) {
-            isLoading = false
-            isError = true
-            errorMessage = e.localizedMessage ?: "Gagal memuat data game"
-        }
-    }
+fun GameScreen(
+    onNavigateToCommunity: (Game) -> Unit,
+    viewModel: GameViewModel = viewModel()
+) {
+    val games = viewModel.games
+    val isLoading = viewModel.isLoading
+    val isError = viewModel.isError
+    val errorMessage = viewModel.errorMessage
+    val searchQuery = viewModel.searchQuery
+    val filteredGames = viewModel.filteredGames
 
     Scaffold(
         topBar = {
@@ -66,7 +51,7 @@ fun GameScreen(onNavigateToCommunity: (Game) -> Unit) {
 
                 TextField(
                     value = searchQuery,
-                    onValueChange = { searchQuery = it },
+                    onValueChange = { viewModel.searchQuery = it },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -93,7 +78,7 @@ fun GameScreen(onNavigateToCommunity: (Game) -> Unit) {
             if (isLoading) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center), color = PurpleAccent)
             } else if (isError) {
-                GameErrorView(message = errorMessage, onRetry = { retryTrigger++ })
+                GameErrorView(message = errorMessage, onRetry = { viewModel.fetchGames() })
             } else {
                 SuccessView(filteredGames, games, onNavigateToCommunity)
             }

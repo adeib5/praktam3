@@ -1,4 +1,4 @@
-package com.example.praktam3
+package com.example.praktam3.ui.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -13,7 +13,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,22 +23,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.example.praktam3.model.PostData
+import com.example.praktam3.model.ReplyData
 import com.example.praktam3.ui.theme.*
-
-object CommunityStore {
-    val joinedStatus = mutableStateMapOf<String, Boolean>()
-
-    val postsMap = mutableStateMapOf<String, SnapshotStateList<PostData>>()
-
-    fun getPosts(nama: String): SnapshotStateList<PostData> {
-        return postsMap.getOrPut(nama) {
-            val list = mutableStateListOf<PostData>()
-            list.addAll(getDynamicPosts(nama))
-            list
-        }
-    }
-}
+import com.example.praktam3.viewmodel.CommunityViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,11 +38,12 @@ fun CommunityScreen(
     genre: String,
     developer: String,
     deskripsi: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    viewModel: CommunityViewModel = viewModel()
 ) {
-    val isJoined = CommunityStore.joinedStatus[nama] ?: false
+    val isJoined = viewModel.isJoined(nama)
     var newPostText by remember { mutableStateOf("") }
-    val posts = CommunityStore.getPosts(nama)
+    val posts = viewModel.getPosts(nama)
 
     val memberCount = remember(nama) {
         val lower = nama.lowercase()
@@ -144,7 +134,7 @@ fun CommunityScreen(
                         Spacer(modifier = Modifier.height(24.dp))
                         
                         Button(
-                            onClick = { CommunityStore.joinedStatus[nama] = !isJoined },
+                            onClick = { viewModel.toggleJoin(nama) },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (isJoined) GrayCard else PurplePrimary,
@@ -186,8 +176,7 @@ fun CommunityScreen(
                                 trailingIcon = {
                                     IconButton(onClick = {
                                         if (newPostText.isNotBlank()) {
-
-                                            posts.add(0, PostData("anda", newPostText, "Baru saja"))
+                                            viewModel.addPost(nama, newPostText)
                                             newPostText = ""
                                         }
                                     }) {
@@ -212,7 +201,7 @@ fun CommunityScreen(
             
             if (isJoined) {
                 items(posts) { post ->
-                    PostItem(post)
+                    PostItem(post, onReply = { content -> viewModel.addReply(post, content) })
                 }
             } else {
                 item {
@@ -235,7 +224,7 @@ fun CommunityScreen(
 }
 
 @Composable
-fun PostItem(post: PostData) {
+fun PostItem(post: PostData, onReply: (String) -> Unit) {
     var isReplying by remember { mutableStateOf(false) }
     var replyText by remember { mutableStateOf("") }
 
@@ -296,7 +285,7 @@ fun PostItem(post: PostData) {
                     )
                     IconButton(onClick = {
                         if (replyText.isNotBlank()) {
-                            post.replies.add(ReplyData("Kamu", replyText, "Baru saja"))
+                            onReply(replyText)
                             replyText = ""
                             isReplying = false
                         }
@@ -334,52 +323,5 @@ fun PostItem(post: PostData) {
                 }
             }
         }
-    }
-}
-
-data class PostData(
-    val author: String, 
-    val content: String, 
-    val time: String,
-    val replies: SnapshotStateList<ReplyData> = mutableStateListOf()
-)
-
-data class ReplyData(val author: String, val content: String, val time: String)
-
-fun getDynamicPosts(gameName: String): List<PostData> {
-    val lower = gameName.lowercase()
-    return when {
-        lower.contains("tekken") -> listOf(
-            PostData("JinKazama", "Tekken 8 gila banget grafiknya, combo Heat system-nya seru parah!", "2 menit lalu"),
-            PostData("reyna supermarcy", "Siapa yang main reyna? ternyata char nya susah main low .", "15 menit lalu"),
-            PostData("TekkenKing", "Akhirnya sampai rank fujin Ruler, perjuangan banget lawan King user.", "1 jam lalu"),
-            PostData("BryanUser", "Counter Hit Bryan masih yang paling memuaskan di game ini.", "5 jam lalu")
-        )
-        lower.contains("god of war") || lower.contains("gow") -> listOf(
-            PostData("KratosPower", "Ragnarok bener-bener emosional banget, Kratos terbaiklah!", "10 menit lalu"),
-            PostData("AtreusBoy", "Ada tips lawan Gna? Udah coba 20 kali masih gagal terus.", "1 jam lalu"),
-            PostData("MimirHead", "Cerita tentang Tyr itu plot twist banget menurutku.", "4 jam lalu"),
-            PostData("AxeMaster", "Leviathan Axe atau Blades of Chaos? Aku tim Axe selamanya.", "Kemarin")
-        )
-        lower.contains("elden") -> listOf(
-            PostData("Tarnished99", "Ada yang tahu cara kalahin Malenia? Susah banget fase duanya.", "10 menit lalu"),
-            PostData("EldenLord", "Build Strength murni masih OP gak ya di patch sekarang?", "1 jam lalu"),
-            PostData("MelinaLover", "moonviel worth it ga sampe tamat?,agak tertarik ama weapon itu ", "3 jam lalu")
-        )
-        lower.contains("resident") -> listOf(
-            PostData("LeonS", "leon nya keliatan udah cape bgt di seri ini", "5 menit lalu"),
-            PostData("Jill_V", "finishing nya satisfying bgt.", "45 menit lalu"),
-            PostData("Wesker7", "ada yang tau tips and trik  namatin mode insanity?", "Kemarin")
-        )
-        lower.contains("rdr") || lower.contains("red dead") -> listOf(
-            PostData("ArthurM", "Kuda kesayanganku mati, sedih banget.", "20 menit lalu"),
-            PostData("DutchPlan", "cara dapetin kuda arabian gimana sih", "2 jam lalu"),
-            PostData("JohnM", "ada yang main rdr2 online nya? .", "Kemarin")
-        )
-        else -> listOf(
-            PostData("Budi_Gamer", "Gamenya seru banget, gak nyesel download!", "2 jam lalu"),
-            PostData("Siska_Gaming", "Ayo mabar semuanya, add ID aku ya.", "5 jam lalu"),
-            PostData("Dono_Pro", "Ada tips buat pemula gak? Baru main nih.", "Hari ini")
-        )
     }
 }

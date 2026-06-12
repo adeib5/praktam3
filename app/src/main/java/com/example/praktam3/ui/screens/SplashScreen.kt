@@ -1,4 +1,4 @@
-package com.example.praktam3
+package com.example.praktam3.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -14,6 +14,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.praktam3.R
 import kotlinx.coroutines.delay
 
 @Composable
@@ -32,7 +33,6 @@ fun SplashScreen(onNavigateToLogin: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Logo Utama
             Image(
                 painter = painterResource(id = R.drawable.logo),
                 contentDescription = "Logo Gamers Hub",
